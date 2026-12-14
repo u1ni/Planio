@@ -1,0 +1,9 @@
+[package]
+name = "planio"
+version = "0.1.0"
+edition = "2021"
+description = "Agenda personal de escritorio, rápida, local y privada"
+license = "MIT"
+repository = "https://github.com/u1ni/Planio"
+
+[dependencies]

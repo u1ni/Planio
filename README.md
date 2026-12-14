@@ -30,9 +30,9 @@ The layout is inspired by macOS with a dark theme: a sidebar for sessions and wo
 | --- | --- |
 | Language | Rust |
 | Initial platform | Windows |
-| UI | Undecided: egui/eframe, iced, slint or Tauri |
+| UI | iced 0.14 with the tiny-skia renderer |
 | Storage | Undecided: local SQLite is the leading candidate |
-| Localization | OS locale by default, English fallback, manual override; library TBD |
+| Localization | OS locale by default, English fallback, manual override via `PLANIO_LANGUAGE`; final i18n library TBD |
 | Encryption | Undecided: user-derived key, encrypted at rest |
 | Optional services | Self-hosted API or Supabase, opt-in only |
 
@@ -42,7 +42,8 @@ The layout is inspired by macOS with a dark theme: a sidebar for sessions and wo
 planio/
 ├── src/            # application source code
 ├── docs/           # design notes and technical decisions
-├── assets/         # icons and other resources
+├── assets/         # icons and locale files
+├── .github/        # CI workflows
 ├── Cargo.toml
 ├── CONTRIBUTING.md
 ├── LICENSE

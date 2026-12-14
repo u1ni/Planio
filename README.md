@@ -46,7 +46,8 @@ planio/
 ├── Cargo.toml
 ├── CONTRIBUTING.md
 ├── LICENSE
-└── README.md
+├── README.md
+└── plan.md
 ```
 
 ## Development

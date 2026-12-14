@@ -17,3 +17,7 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Notas personales del autor (no publicar)
+/concepto grafic.txt
+/que es planio.txt

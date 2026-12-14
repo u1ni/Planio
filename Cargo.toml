@@ -2,7 +2,7 @@
 name = "planio"
 version = "0.1.0"
 edition = "2021"
-description = "Agenda personal de escritorio, rápida, local y privada"
+description = "Local-first desktop agenda written in Rust"
 license = "MIT"
 repository = "https://github.com/u1ni/Planio"
 

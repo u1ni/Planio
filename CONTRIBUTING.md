@@ -1,24 +1,29 @@
-# Contribuir a Planio
+# Contributing to Planio
 
-¡Gracias por tu interés! Planio está en una etapa temprana, así que hay mucho por definir.
+Contributions are welcome. Planio is at an early stage, so several technical decisions are still open.
 
-## Cómo empezar
+## Getting started
 
-1. Haz un fork del repositorio y crea una rama para tu cambio.
-2. Ejecuta `cargo fmt` y `cargo clippy` antes de abrir un pull request.
-3. Describe claramente qué problema resuelve tu cambio.
+1. Fork the repository and create a branch for your change.
+2. Run `cargo fmt` and `cargo clippy` before opening a pull request.
+3. Explain what problem the change solves. Write issues and pull requests in English.
 
-## Decisiones abiertas
+## Open decisions
 
-Antes de implementar una parte grande, revisa el [README](README.md). Hay puntos sin decidir:
+Check the README before starting large changes. The following points are not settled:
 
-- Framework de interfaz en Rust (`egui`, `iced`, `slint`, `Tauri`).
-- Motor de persistencia (SQLite local u otra opción).
-- Modelo de cifrado y gestión de claves.
-- Proveedor y forma de enviar correos/SMS.
+- Rust UI framework: egui, iced, slint or Tauri.
+- Storage engine: local SQLite or an alternative.
+- Encryption model and key management.
+- i18n library and the first set of bundled languages.
+- Provider and delivery method for email/SMS reminders.
 
-Si quieres proponer una alternativa, abre un issue con el contexto y las ventajas/desventajas.
+To propose a different approach, open an issue with the context and the trade-offs.
 
-## Reportar problemas
+## Localization
 
-Incluye sistema operativo, versión de Planio y pasos para reproducir el fallo. Si es un problema de privacidad o seguridad, no lo publiques en un issue público: contacta a los mantenedores privadamente.
+Do not add user-facing text directly to the UI. Put strings in locale files. The interface must follow the OS locale, fall back to English and allow a manual override.
+
+## Reporting bugs
+
+Include the operating system, the Planio version and steps to reproduce the problem. Do not report security or privacy issues in a public issue; contact the maintainers privately instead.

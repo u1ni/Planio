@@ -1,52 +1,57 @@
 # Planio
 
-> Agenda personal de escritorio: rápida, ligera, local y privada. Hecha en Rust.
+Planio is a local-first desktop agenda written in Rust. It keeps notes, tasks, attachments and reminders for days, months and years in a single fast application with low resource usage.
 
-Planio es una aplicación de escritorio para organizar tu día: meses, años y días con notas, tareas, elementos fijados y recordatorios. Está pensada para consumir el mínimo de recursos posible y para que **tus datos se queden en tu equipo**.
+Status: pre-MVP. The UI framework, storage engine and encryption model are still open decisions.
 
-> **Estado del proyecto:** fase de diseño / pre-MVP. La interfaz, la persistencia y el modelo de cifrado aún se están decidiendo.
+## Features
 
-## Funcionalidades planeadas
+- Day, month and year views with notes and tasks.
+- Pin selected items to keep them visible.
+- Reminders and notifications, either at a fixed time or with a configurable lead time.
+- Attachments (images, video and arbitrary files) copied into Planio so the original file can be deleted.
+- Encrypted local storage. Information is never shared without the user's consent.
+- Optional AI assistance to turn a written schedule into notes and reminders.
+- Optional email or SMS delivery of reminders (own number or a provider such as Twilio), enabled explicitly by the user.
 
-- 📅 **Agenda temporal** con navegación por día, mes y año.
-- 📝 **Notas y tareas** por día, con la posibilidad de **fijar lo importante**.
-- 🔔 **Recordatorios y notificaciones** (a una hora exacta o con antelación configurable).
-- 📎 **Adjuntos**: imágenes, vídeos y archivos. Se guardan una copia en Planio aunque borres el original del PC.
-- 🔐 **Privacidad**: información hasheada y cifrada de extremo a extremo; nada se comparte sin tu consentimiento.
-- 🤖 **IA opcional**: describí tu horario y Planio organiza notas y recordatorios automáticamente, sin configurar uno por uno.
-- 📨 **Envío opcional de avisos** por correo o SMS (número propio o proveedor como Twilio), solo si el usuario lo activa.
+## Localization
 
-## Diseño visual
+Planio is not Spanish-only. The interface follows the operating system locale. English is the fallback when the current locale is not bundled, and the user can override the language in settings.
 
-La interfaz se inspira en **macOS** y toma como referencia la estética de **Kimi Desktop** (Moonshot AI): tema oscuro, barra lateral con sesiones/espacos de trabajo, barra de título con breadcrumb y un área principal tipo chat para interactuar con la IA.
+All user-facing strings must live in locale files instead of being hard-coded in the UI. Adding a language should not require changing application logic. The i18n library and the initial set of bundled languages are still to be decided.
 
-## Stack técnico
+## Design
 
-| Capa | Decisión actual |
+The layout is inspired by macOS with a dark theme: a sidebar for sessions and workspaces, a title bar with a breadcrumb, and a main area that also hosts the AI chat.
+
+## Tech stack
+
+| Layer | Current decision |
 | --- | --- |
-| Lenguaje | Rust |
-| Plataforma inicial | Windows |
-| Interfaz | En evaluación: `egui/eframe`, `iced`, `slint` o `Tauri` |
-| Persistencia | En evaluación: SQLite local es la candidata principal |
-| Cifrado | En evaluación: clave derivada del usuario, datos cifrados en reposo |
-| Servicios opcionales | API propia (Vercel) o Supabase, siempre bajo opt-in |
+| Language | Rust |
+| Initial platform | Windows |
+| UI | Undecided: egui/eframe, iced, slint or Tauri |
+| Storage | Undecided: local SQLite is the leading candidate |
+| Localization | OS locale by default, English fallback, manual override; library TBD |
+| Encryption | Undecided: user-derived key, encrypted at rest |
+| Optional services | Self-hosted API or Supabase, opt-in only |
 
-## Estructura del repositorio
+## Repository layout
 
 ```text
 planio/
-├── src/            # código fuente de la aplicación
-├── docs/           # documentación de diseño y decisiones técnicas
-├── assets/         # iconos, fuentes y otros recursos
-├── Cargo.toml      # manifiesto de Rust
+├── src/            # application source code
+├── docs/           # design notes and technical decisions
+├── assets/         # icons and other resources
+├── Cargo.toml
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md
 ```
 
-## Desarrollo
+## Development
 
-Requisitos: Rust estable (edition 2021) y, para la versión actual, Windows.
+Requires a stable Rust toolchain (edition 2021). The current target platform is Windows.
 
 ```powershell
 git clone https://github.com/u1ni/Planio.git
@@ -56,20 +61,20 @@ cargo run
 
 ## Roadmap
 
-1. **MVP local:** calendario, notas y persistencia en SQLite.
-2. **Adjuntos:** importar archivos con copia interna y cifrado en reposo.
-3. **Recordatorios:** bandeja del sistema, notificaciones y programador de tareas.
-4. **Integración IA:** crear notas/avisos a partir de un horario en lenguaje natural.
-5. **Opcional:** envío por correo/SMS y sincronización cifrada.
+1. Local MVP: calendar, notes and persistence in SQLite.
+2. Attachments: import files with an encrypted local copy.
+3. Reminders: system tray, notifications and task scheduling.
+4. AI integration: create notes and reminders from a schedule in natural language.
+5. Optional: email/SMS delivery and encrypted synchronization.
 
-## Contribuir
+## Contributing
 
-¿Quieres ayudar? Lee [CONTRIBUTING.md](CONTRIBUTING.md). Las decisiones abiertas (base de datos, framework de UI, cifrado) están marcadas en este README y son un buen punto de entrada.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests should be written in English. Keep new UI strings in locale files so the localization requirement is preserved.
 
-## Privacidad
+## Privacy
 
-Planio se diseña con un principio simple: **la información del usuario es suya**. El almacenamiento es local por defecto y cualquier integración con servicios externos debe ser explícita y reversible.
+Storage is local by default. Any integration with an external service must be explicit and reversible.
 
-## Licencia
+## License
 
-Distribuido bajo licencia [MIT](LICENSE).
+MIT. See [LICENSE](LICENSE).

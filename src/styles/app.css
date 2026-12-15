@@ -120,6 +120,9 @@
 .rule { height: 1px; background: var(--border); width: 100%; flex: 0 0 auto; margin: 2px 0; }
 
 .pinned-list { display: flex; flex-direction: column; gap: 1px; min-height: 0; }
+.search-panel { display: flex; flex-direction: column; gap: 6px; }
+.search-input { height: 32px; padding: 6px 8px; font-size: 12px; }
+.search-results { display: flex; flex-direction: column; gap: 1px; max-height: 220px; overflow-y: auto; }
 .pinned-item {
   display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 6px 8px;
   background: transparent; border: 0; color: var(--text-secondary); font-size: 12px; text-align: left; border-radius: var(--radius);

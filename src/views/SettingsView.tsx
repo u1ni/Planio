@@ -81,7 +81,7 @@ export function SettingsView(props: Props) {
               <div className="field">
                 <label className="field-label" htmlFor="provider">{t("settings.provider")}</label>
                 <select id="provider" className="select input" value={props.aiProvider} onChange={(e) => props.setAiProvider(e.target.value)}>
-                  <option>OpenAI</option><option>Anthropic</option><option>Local</option>
+                  <option value="OpenAI">OpenAI</option><option value="Anthropic">Anthropic</option><option value="Local">Local</option>
                 </select>
               </div>
               <div className="field">
@@ -97,7 +97,7 @@ export function SettingsView(props: Props) {
             <div className="settings-stack">
               <div className="stat-list">
                 <div className="stat-row"><span className="stat-label">{t("settings.db")}</span><span className="stat-value">{t("settings.dbValue")}</span></div>
-                <div className="stat-row"><span className="stat-label">{t("settings.encryption")}</span><span className="stat-value">AES-256 local</span></div>
+                <div className="stat-row"><span className="stat-label">{t("settings.encryption")}</span><span className="stat-value">{t("settings.encryptionValue")}</span></div>
                 <div className="stat-row"><span className="stat-label">{t("settings.storage")}</span><span className="stat-value mono">%LOCALAPPDATA%\Planio</span></div>
                 <div className="stat-row"><span className="stat-label">{t("settings.mode")}</span><span className="stat-value">{t("settings.modeValue")}</span></div>
               </div>
@@ -110,10 +110,10 @@ export function SettingsView(props: Props) {
           <div className="card">
             <div className="card-head"><h2 className="card-title">{t("settings.coreStatus")}</h2></div>
             <div className="stat-list">
-              <div className="stat-row"><span className="stat-label">{t("settings.db")}</span><span className="stat-value ok">SQLite</span></div>
-              <div className="stat-row"><span className="stat-label">{t("settings.encryption")}</span><span className="stat-value">AES-256 local</span></div>
+              <div className="stat-row"><span className="stat-label">{t("settings.db")}</span><span className="stat-value ok">{t("settings.dbEngine")}</span></div>
+              <div className="stat-row"><span className="stat-label">{t("settings.encryption")}</span><span className="stat-value">{t("settings.encryptionValue")}</span></div>
               <div className="stat-row"><span className="stat-label">{t("settings.memory")}</span><span className="stat-value">{t("settings.memoryValue")}</span></div>
-              <div className="stat-row"><span className="stat-label">{t("settings.engine")}</span><span className="stat-value">Tauri + Rust</span></div>
+              <div className="stat-row"><span className="stat-label">{t("settings.engine")}</span><span className="stat-value">{t("settings.engineValue")}</span></div>
             </div>
           </div>
 

@@ -156,6 +156,36 @@ impl Store {
         })?;
         rows.collect()
     }
+
+    pub fn search(&self, query: &str) -> rusqlite::Result<Vec<Entry>> {
+        let q = query.trim();
+        if q.is_empty() {
+            return Ok(Vec::new());
+        }
+        let escaped = q.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_");
+        let like = format!("%{}%", escaped);
+        let mut statement = self.conn.prepare(
+            "SELECT id, date, title, pinned, done, kind FROM entries
+             WHERE title LIKE ?1 ESCAPE '\\'
+             ORDER BY date DESC, pinned DESC, id DESC
+             LIMIT 50",
+        )?;
+        let rows = statement.query_map(params![like], |row| {
+            let raw_date: String = row.get(1)?;
+            let parsed = NaiveDate::parse_from_str(&raw_date, "%Y-%m-%d").map_err(|error| {
+                rusqlite::Error::FromSqlConversionFailure(1, rusqlite::types::Type::Text, Box::new(error))
+            })?;
+            Ok(Entry {
+                id: row.get(0)?,
+                date: parsed,
+                title: row.get(2)?,
+                pinned: row.get::<_, i64>(3)? != 0,
+                done: row.get::<_, i64>(4)? != 0,
+                kind: Kind::from_db(&row.get::<_, String>(5)?),
+            })
+        })?;
+        rows.collect()
+    }
 }
 
 fn date_string(date: NaiveDate) -> String {

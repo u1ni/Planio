@@ -1,4 +1,4 @@
-mod settings;
+﻿mod settings;
 mod storage;
 
 use chrono::NaiveDate;
@@ -77,6 +77,13 @@ fn delete_entry(id: i64, state: tauri::State<AppState>) -> Result<(), String> {
     store.delete(id).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn search_entries(query: String, state: tauri::State<AppState>) -> Result<Vec<EntryDto>, String> {
+    let store = state.store.lock().map_err(|e| e.to_string())?;
+    let entries = store.search(&query).map_err(|e| e.to_string())?;
+    Ok(entries.into_iter().map(to_dto).collect())
+}
+
 fn to_dto(e: storage::Entry) -> EntryDto {
     EntryDto {
         id: e.id,
@@ -100,7 +107,8 @@ pub fn run() {
             add_entry,
             toggle_done,
             toggle_pin,
-            delete_entry
+            delete_entry,
+            search_entries
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

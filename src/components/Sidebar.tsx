@@ -1,7 +1,9 @@
-﻿import type { Entry, Screen } from "../lib/types";
+﻿import { useEffect, useState } from "react";
+import type { ReactElement } from "react";
+import type { Entry, Screen } from "../lib/types";
 import { formatShortDate, shortTitle } from "../lib/date";
 import { useI18n } from "../lib/i18n";
-import type { ReactElement } from "react";
+import { searchEntries } from "../lib/api";
 
 type Props = {
   screen: Screen; collapsed: boolean; pinned: Entry[];
@@ -25,6 +27,34 @@ const I = {
 
 export function Sidebar({ screen, collapsed, pinned, onToggleCollapsed, onNavigate, onNewNote, onSelectPinned }: Props) {
   const { t } = useI18n();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<Entry[]>([]);
+  const [searching, setSearching] = useState(false);
+
+  useEffect(() => {
+    if (!searchOpen) { setQuery(""); setResults([]); return; }
+  }, [searchOpen]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const q = query.trim();
+    if (!q) { setResults([]); return; }
+    let cancelled = false;
+    setSearching(true);
+    const handle = window.setTimeout(async () => {
+      try {
+        const r = await searchEntries(q);
+        if (!cancelled) setResults(r);
+      } catch {
+        if (!cancelled) setResults([]);
+      } finally {
+        if (!cancelled) setSearching(false);
+      }
+    }, 180);
+    return () => { cancelled = true; window.clearTimeout(handle); };
+  }, [query, searchOpen]);
+
   const navItems: Array<{ id: Screen; label: string; icon: () => ReactElement; badge?: string }> = [
     { id: "day", label: t("nav.day"), icon: I.day },
     { id: "week", label: t("nav.week"), icon: I.week },
@@ -33,6 +63,11 @@ export function Sidebar({ screen, collapsed, pinned, onToggleCollapsed, onNaviga
     { id: "files", label: t("nav.files"), icon: I.files },
     { id: "assistant", label: t("nav.assistant"), icon: I.assistant, badge: t("nav.optional") },
   ];
+
+  function openSearch() {
+    if (collapsed) onToggleCollapsed();
+    setSearchOpen((v) => !v);
+  }
 
   return (
     <aside className={collapsed ? "sidebar collapsed" : "sidebar"} aria-label="Sidebar">
@@ -49,10 +84,36 @@ export function Sidebar({ screen, collapsed, pinned, onToggleCollapsed, onNaviga
           <button type="button" className="primary-btn" onClick={onNewNote} title={t("nav.newNote")} aria-label={t("nav.newNote")}>
             <I.plus /> <span className="btn-label">{t("nav.newNote")}</span>
           </button>
-          <button type="button" className="secondary-btn" onClick={() => onNavigate("month")} title={t("nav.search")} aria-label={t("nav.search")}>
+          <button type="button" className="secondary-btn" onClick={openSearch} title={t("nav.search")} aria-label={t("nav.search")} aria-pressed={searchOpen}>
             <I.search /> <span className="btn-label">{t("nav.search")}</span>
           </button>
         </div>
+
+        {searchOpen && !collapsed ? (
+          <div className="search-panel">
+            <input
+              className="input search-input"
+              placeholder={t("search.placeholder")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              autoFocus
+            />
+            {query.trim() ? (
+              <div className="search-results">
+                {searching ? <div className="side-empty">{t("search.searching")}</div> : null}
+                {!searching && results.length === 0 ? <div className="side-empty">{t("search.empty")}</div> : null}
+                {!searching && results.map((entry) => (
+                  <button key={entry.id} type="button" className="pinned-item" onClick={() => { onSelectPinned(entry); setSearchOpen(false); }} title={entry.title}>
+                    <span className="pin-mark" aria-hidden="true" style={{ color: "var(--text-muted)" }}>
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    </span>
+                    <span className="pinned-text"><span className="mono">{formatShortDate(entry.date)}</span> · {shortTitle(entry.title, 24)}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         <nav className="nav-group" aria-label={t("nav.navigation")}>
           <div className="nav-label">{t("nav.navigation")}</div>
@@ -78,7 +139,9 @@ export function Sidebar({ screen, collapsed, pinned, onToggleCollapsed, onNaviga
               ) : (
                 pinned.slice(0, 4).map((entry) => (
                   <button key={entry.id} type="button" className="pinned-item" onClick={() => onSelectPinned(entry)} title={entry.title}>
-                    <span className="pin-mark" aria-hidden="true">◆</span>
+                    <span className="pin-mark" aria-hidden="true" style={{ color: "var(--warning)" }}>
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6 6.6.6-5 4.3 1.5 6.5L12 16l-6 3.4 1.5-6.5-5-4.3L9.1 8z"/></svg>
+                    </span>
                     <span className="pinned-text"><span className="mono">{formatShortDate(entry.date)}</span> · {shortTitle(entry.title, 26)}</span>
                   </button>
                 ))

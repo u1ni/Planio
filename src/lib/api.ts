@@ -30,6 +30,10 @@ export async function deleteEntry(id: number): Promise<void> {
   await invoke("delete_entry", { id });
 }
 
+export async function searchEntries(query: string): Promise<Entry[]> {
+  return invoke<Entry[]>("search_entries", { query });
+}
+
 /* Event bridge (ready for Rust-side emit events) */
 export function onPlanioEvent<T>(event: string, handler: (payload: T) => void): Promise<UnlistenFn> {
   return listen<T>(event, (e) => handler(e.payload));

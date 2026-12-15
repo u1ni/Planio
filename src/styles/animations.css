@@ -21,8 +21,7 @@
 .sidebar {
   transition: width 180ms cubic-bezier(0.2, 0, 0, 1), min-width 180ms cubic-bezier(0.2, 0, 0, 1), border-color 120ms ease-out;
 }
-.sidebar-inner { transition: opacity 140ms ease-out, transform 180ms cubic-bezier(0.2, 0, 0, 1); }
-.sidebar.collapsed .sidebar-inner { opacity: 0; transform: translateX(-6px); pointer-events: none; }
+.sidebar-inner { transition: padding 180ms cubic-bezier(0.2, 0, 0, 1); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

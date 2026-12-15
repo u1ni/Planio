@@ -2,7 +2,9 @@
 import type { Screen } from "../lib/types";
 import { useI18n } from "../lib/i18n";
 
-export function Titlebar({ screen }: { screen: Screen }) {
+type Props = { screen: Screen; sidebarCollapsed: boolean; onToggleSidebar: () => void };
+
+export function Titlebar({ screen, sidebarCollapsed, onToggleSidebar }: Props) {
   const appWindow = getCurrentWindow();
   const { t } = useI18n();
   const crumbs: Record<Screen, string> = {
@@ -25,6 +27,14 @@ export function Titlebar({ screen }: { screen: Screen }) {
   return (
     <header className="titlebar" onMouseDown={startDrag}>
       <div className="titlebar-left" data-tauri-drag-region>
+        {sidebarCollapsed ? (
+          <button type="button" className="icon-btn" style={{ marginRight: 4 }} onMouseDown={(e) => e.stopPropagation()} onClick={onToggleSidebar}
+            aria-label={t("sidebar.expand")} title={t("sidebar.expand")}>
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+        ) : null}
         <span className="titlebar-brand" data-tauri-drag-region>{t("app.name")}</span>
         <span className="titlebar-sep" data-tauri-drag-region>/</span>
         <span className="titlebar-crumb" data-tauri-drag-region>{crumbs[screen]}</span>

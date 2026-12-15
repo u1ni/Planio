@@ -133,7 +133,7 @@ export default function App() {
 
   return (
     <div className="app-root">
-      <Titlebar screen={screen} />
+      <Titlebar screen={screen} sidebarCollapsed={sidebarCollapsed} onToggleSidebar={() => setSidebarCollapsed((v) => !v)} />
       <div className="shell">
         <Sidebar
           screen={screen}

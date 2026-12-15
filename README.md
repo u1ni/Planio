@@ -1,80 +1,82 @@
-# Planio
+﻿# Planio
 
-Planio is a local-first desktop agenda written in Rust. It keeps notes, tasks, attachments and reminders for days, months and years in a single fast application with low resource usage.
+Planio is a local-first desktop agenda for Windows. It is built with Tauri v2, React, TypeScript, and a Rust backend with local SQLite storage.
 
-Status: pre-MVP. The UI framework, storage engine and encryption model are still open decisions.
+The project is in active development. The current focus is a reliable desktop calendar and notes/tasks workflow with low resource usage and clear local-data behavior.
 
-## Features
+## Current features
 
-- Day, month and year views with notes and tasks.
-- Pin selected items to keep them visible.
-- Reminders and notifications, either at a fixed time or with a configurable lead time.
-- Attachments (images, video and arbitrary files) copied into Planio so the original file can be deleted.
-- Encrypted local storage. Information is never shared without the user's consent.
-- Optional AI assistance to turn a written schedule into notes and reminders.
-- Optional email or SMS delivery of reminders (own number or a provider such as Twilio), enabled explicitly by the user.
+- Day, week, month, and year calendar views.
+- Notes and tasks stored locally in SQLite.
+- Pin, complete, and delete entries.
+- Local search by entry title.
+- Manual language selection (system, English, Spanish) with English fallback.
+- Native desktop window with custom titlebar and sidebar.
+
+## Planned features
+
+- Attachments copied into local Planio storage.
+- Reminders and notifications.
+- Optional AI assistance (explicitly enabled by the user).
+- Optional email/SMS delivery (Twilio/SMTP), configured in Settings.
+- Encryption at rest for local data.
+
+Features listed as planned are not fully implemented unless documented otherwise.
 
 ## Localization
 
-Planio is not Spanish-only. The interface follows the operating system locale. English is the fallback when the current locale is not bundled, and the user can override the language in settings.
+The interface follows the operating system locale when supported. English is the fallback. The user can override the language in Settings.
 
-All user-facing strings must live in locale files instead of being hard-coded in the UI. Adding a language should not require changing application logic. The i18n library and the initial set of bundled languages are still to be decided.
-
-## Design
-
-The layout is inspired by macOS with a dark theme: a sidebar for sessions and workspaces, a title bar with a breadcrumb, and a main area that also hosts the AI chat.
+User-facing strings should be kept in locale resources instead of being hard-coded in UI components.
 
 ## Tech stack
 
-| Layer | Current decision |
+| Layer | Current |
 | --- | --- |
-| Language | Rust |
-| Initial platform | Windows |
-| UI | Tauri v2 + React + TypeScript (Vite) |
-| Storage | SQLite via `rusqlite` (bundled) in the Rust backend |
-| Localization | Spanish UI (current build); OS locale support planned |
-| Encryption | Undecided: user-derived key, encrypted at rest |
-| Optional services | Self-hosted API or Supabase, opt-in only |
+| Language | Rust (backend), TypeScript (frontend) |
+| Desktop shell | Tauri v2 |
+| Frontend | React + Vite |
+| Storage | SQLite via `rusqlite` (bundled) |
+| Platform target | Windows |
 
 ## Repository layout
 
 ```text
 planio/
-├── src/            # application source code
-├── docs/           # design notes and technical decisions
-├── assets/         # icons and locale files
-├── .github/        # CI workflows
-├── Cargo.toml
-├── CONTRIBUTING.md
-├── LICENSE
-└── README.md
+├─ src/            # React frontend
+├─ src-tauri/      # Tauri/Rust backend
+├─ assets/         # fonts and locale resources
+├─ public/         # static frontend assets
+├─ docs/           # design notes and technical decisions
+└─ .github/        # CI workflows
 ```
 
 ## Development
 
-Requires a stable Rust toolchain (edition 2021). The current target platform is Windows.
+Requires Node.js, a stable Rust toolchain (edition 2021), and Tauri prerequisites for Windows.
 
 ```powershell
 git clone https://github.com/u1ni/Planio.git
 cd Planio
-cargo run
+npm install
+npm run tauri dev
 ```
 
-## Roadmap
+Build:
 
-1. Local MVP: calendar, notes and persistence in SQLite.
-2. Attachments: import files with an encrypted local copy.
-3. Reminders: system tray, notifications and task scheduling.
-4. AI integration: create notes and reminders from a schedule in natural language.
-5. Optional: email/SMS delivery and encrypted synchronization.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests should be written in English. Keep new UI strings in locale files so the localization requirement is preserved.
+```powershell
+npm run build
+cd src-tauri
+cargo check
+```
 
 ## Privacy
 
-Storage is local by default. Any integration with an external service must be explicit and reversible.
+Planio is local-first. Data is stored locally by default. Any external integration (AI, email, SMS, sync) must be explicit, optional, and reversible.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests should be written in English.
 
 ## License
 

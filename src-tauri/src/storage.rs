@@ -233,4 +233,21 @@ mod tests {
         store.delete(entries[0].id).unwrap();
         assert_eq!(store.list_for_date(date).unwrap().len(), 0);
     }
+
+    #[test]
+    fn searches_entries_by_title() {
+        let conn = Connection::open_in_memory().unwrap();
+        init(&conn).unwrap();
+        let store = Store { conn };
+        let date = NaiveDate::from_ymd_opt(2026, 12, 14).unwrap();
+        store.insert(date, "Comprar leche", Kind::Task).unwrap();
+        store.insert(date, "Llamar al dentista", Kind::Note).unwrap();
+
+        let results = store.search("leche").unwrap();
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].title, "Comprar leche");
+
+        assert!(store.search("   ").unwrap().is_empty());
+        assert!(store.search("xyz").unwrap().is_empty());
+    }
 }

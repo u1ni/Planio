@@ -24,3 +24,11 @@ desktop.ini
 
 # Documentación de trabajo local (no publicar)
 /plan.md
+
+# Node / Tauri
+/node_modules/
+/dist/
+/src-tauri/target/
+/src-tauri/gen/
+
+tsconfig.tsbuildinfo

@@ -30,9 +30,9 @@ The layout is inspired by macOS with a dark theme: a sidebar for sessions and wo
 | --- | --- |
 | Language | Rust |
 | Initial platform | Windows |
-| UI | iced 0.14 with the tiny-skia renderer |
-| Storage | SQLite via `rusqlite` (bundled) |
-| Localization | Lightweight key=value locale files with OS locale detection and `PLANIO_LANGUAGE` override, English fallback |
+| UI | Tauri v2 + React + TypeScript (Vite) |
+| Storage | SQLite via `rusqlite` (bundled) in the Rust backend |
+| Localization | Spanish UI (current build); OS locale support planned |
 | Encryption | Undecided: user-derived key, encrypted at rest |
 | Optional services | Self-hosted API or Supabase, opt-in only |
 

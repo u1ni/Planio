@@ -1,8 +1,8 @@
-use std::fs;
+﻿use std::fs;
 use std::path::Path;
 
 use chrono::NaiveDate;
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -115,15 +115,46 @@ impl Store {
         Ok(())
     }
 
-    pub fn count_for_date(&self, date: NaiveDate) -> rusqlite::Result<usize> {
-        self.conn
-            .query_row(
-                "SELECT COUNT(*) FROM entries WHERE date = ?1",
-                params![date_string(date)],
-                |row| row.get::<_, i64>(0),
-            )
-            .optional()
-            .map(|value| value.unwrap_or(0) as usize)
+    pub fn list_pinned(&self) -> rusqlite::Result<Vec<Entry>> {
+        let mut statement = self.conn.prepare(
+            "SELECT id, date, title, pinned, done, kind FROM entries WHERE pinned = 1 ORDER BY date ASC, id DESC",
+        )?;
+        let rows = statement.query_map([], |row| {
+            let raw_date: String = row.get(1)?;
+            let parsed = NaiveDate::parse_from_str(&raw_date, "%Y-%m-%d").map_err(|error| {
+                rusqlite::Error::FromSqlConversionFailure(1, rusqlite::types::Type::Text, Box::new(error))
+            })?;
+            Ok(Entry {
+                id: row.get(0)?,
+                date: parsed,
+                title: row.get(2)?,
+                pinned: row.get::<_, i64>(3)? != 0,
+                done: row.get::<_, i64>(4)? != 0,
+                kind: Kind::from_db(&row.get::<_, String>(5)?),
+            })
+        })?;
+        rows.collect()
+    }
+
+    pub fn list_range(&self, from: NaiveDate, to: NaiveDate) -> rusqlite::Result<Vec<Entry>> {
+        let mut statement = self.conn.prepare(
+            "SELECT id, date, title, pinned, done, kind FROM entries WHERE date >= ?1 AND date <= ?2 ORDER BY date ASC, pinned DESC, id DESC",
+        )?;
+        let rows = statement.query_map(params![date_string(from), date_string(to)], |row| {
+            let raw_date: String = row.get(1)?;
+            let parsed = NaiveDate::parse_from_str(&raw_date, "%Y-%m-%d").map_err(|error| {
+                rusqlite::Error::FromSqlConversionFailure(1, rusqlite::types::Type::Text, Box::new(error))
+            })?;
+            Ok(Entry {
+                id: row.get(0)?,
+                date: parsed,
+                title: row.get(2)?,
+                pinned: row.get::<_, i64>(3)? != 0,
+                done: row.get::<_, i64>(4)? != 0,
+                kind: Kind::from_db(&row.get::<_, String>(5)?),
+            })
+        })?;
+        rows.collect()
     }
 }
 
